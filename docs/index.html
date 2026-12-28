@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quickburn</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b2a3b">
+<meta name="description" content="A fast engraving app for the LaserPecker 2. Works in Chrome on Android over Bluetooth.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Quickburn</h1>
+  <button id="conn" class="pill"><i></i><span>Connect laser</span></button>
+</header>
+<p id="note" role="status" hidden></p>
+<main>
+  <section id="stage" aria-label="Work area, 100 by 100 millimeters">
+    <canvas id="field"></canvas>
+    <div id="empty"><b>What are you engraving?</b><div class="row"><button data-add="photo">Photo or logo</button><button data-add="text">Text</button></div></div>
+    <output id="size"></output>
+  </section>
+  <div id="aim" class="seg" role="group" aria-label="Outline shape" hidden><button data-v="box">Box around design</button><button data-v="dot">Center dot</button></div>
+  <nav id="tools" aria-label="Design">
+    <button data-add="photo">Photo</button><button data-add="text">Text</button><button id="centre">Center</button><button id="undo">Undo</button><button id="del">Delete</button>
+  </nav>
+  <section id="item" hidden>
+    <div id="textbox"><textarea id="txt" rows="2" aria-label="Text" placeholder="Type your text"></textarea>
+      <div class="row"><select id="font" aria-label="Lettering"><option value="sans-serif">Plain</option><option value="serif">Classic</option><option value="sans-serif-condensed, 'Arial Narrow', sans-serif">Narrow</option><option value="cursive">Script</option><option value="monospace">Typewriter</option></select>
+      <label class="chk"><input type="checkbox" id="bold"> Bold</label></div></div>
+    <div id="photobox"><div class="seg" id="style" role="group" aria-label="Picture type"><button data-v="photo">Photo</button><button data-v="drawing">Drawing</button><button data-v="solid">Logo</button></div>
+      <label class="sl"><span>Lighter</span><input type="range" id="tone" min="-100" max="100" step="5" aria-label="Light or dark"><span>Darker</span></label>
+      <label class="chk"><input type="checkbox" id="inv"> Swap black and white</label></div>
+    <label class="mm">Width <input type="number" id="wide" min="1" max="100" step="0.5" inputmode="decimal"> mm</label>
+  </section>
+  <section id="mine" hidden><h2>Saved designs</h2><div id="shelf"></div></section>
+  <section id="piece"><label class="mm">Round piece <input type="number" id="round" min="5" max="100" step="1" inputmode="decimal" placeholder="none"> mm</label><button id="keep">Save design</button></section>
+  <section id="material">
+    <h2>Material</h2>
+    <div id="mats" role="group" aria-label="Material"></div>
+    <div id="burns"></div>
+    <p class="small">Power and depth use the same numbers as the LaserPecker app.</p><div class="row"><button id="test">Test on scrap</button><label class="mm">Passes <input type="number" id="passes" min="1" max="20" step="1" inputmode="numeric"></label></div>
+    <div class="seg" id="detail" role="group" aria-label="Detail"><button data-v="normal">Normal detail</button><button data-v="fine">Fine, for small text</button></div>
+  </section>
+  <button id="more" class="link">Settings and help</button>
+</main>
+<footer>
+  <div id="ready"><p id="est"></p><div class="row"><button id="outline" aria-pressed="false">Show outline</button><button id="go"><span>Hold to engrave</span></button></div></div>
+  <div id="busy" hidden><div id="bar"><i></i></div><p id="phase" role="status"></p><div class="row"><button id="pause">Pause</button><button id="stop">Stop</button></div></div>
+</footer>
+<input type="file" id="file" accept="image/*" hidden>
+
+<dialog id="safe"><h2>Before the laser fires</h2>
+  <ul><li>The orange shield is on, or everyone in the room is wearing laser glasses.</li><li>Paint thinner, sprays, rags and sawdust are well away from it.</li><li>You’ll stay with it until it finishes.</li><li>It isn’t vinyl or PVC. They give off toxic gas.</li></ul>
+  <div class="row"><button value="no">Not yet</button><button value="yes" class="main">All true</button></div></dialog>
+
+<dialog id="tester"><h2>Test on a scrap piece</h2>
+  <p>This burns 12 small squares, 30 × 22 mm in total, in the middle of the field. Then you tap the one that looks best, and this material remembers it.</p>
+  <div class="seg" id="kind" role="group" aria-label="Test for"><button data-v="photo">For photos</button><button data-v="solid">For logos and text</button></div>
+  <div id="grid"></div>
+  <p class="small">The square with the cut corner is top left. If it lands bottom right, switch on “Turn everything around” in Settings.</p>
+  <div class="row"><button value="close">Close</button><button id="gridgo" class="main">Hold to test</button></div></dialog>
+
+<dialog id="help"><h2>Settings and help</h2>
+  <h3>Sending speed</h3><p id="pace"></p><button id="tune">Find this phone’s fastest speed</button>
+  <h3>If something looks wrong</h3>
+  <label class="chk"><input type="checkbox" id="turn"> Turn everything around (comes out upside down)</label>
+  <label class="chk"><input type="checkbox" id="align"> Line up photo rows (turn off if edges look jagged)</label>
+  <label class="chk"><input type="checkbox" id="plain"> Older photo format (much slower to send)</label>
+  <h3>Can’t connect?</h3><p>Use Chrome, close the LaserPecker app, unplug any USB cable from the laser, and stand close. Switching the laser off and on clears most problems.</p>
+  <p class="small" id="fw"></p>
+  <p class="small">Quickburn is unofficial and isn’t made by LaserPecker. Protocol knowledge comes from the PyroGraph, Light Runner and LP2 LightBurn Bridge projects.</p>
+  <div class="row"><button value="close" class="main">Done</button></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
