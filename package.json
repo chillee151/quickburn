@@ -1,1 +1,9 @@
-{"name":"quickburn","private":true,"type":"module","scripts":{"test":"node --test test/engine.test.js"}}
+{
+  "name": "quickburn",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stamp": "node test/stamp.mjs",
+    "test": "node --test test/engine.test.js test/art.test.js"
+  }
+}

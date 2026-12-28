@@ -3,89 +3,99 @@
 <head>
 <meta charset="utf-8">
 <title>Quickburn</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2b2a3b">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#1d1c29">
 <meta name="description" content="A fast engraving app for the LaserPecker 2. Works in Chrome on Android over Bluetooth.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5a0ce881fd">
 </head>
-<body>
+<body data-tab="engrave">
+<h1 class="sr">Quickburn</h1>
 <header>
-  <h1>Quickburn</h1>
-  <button id="conn" class="pill"><i></i><span>Connect laser</span></button>
+  <nav id="tabs" aria-label="Pages"><button data-go="engrave" aria-pressed="true">Engrave</button><button data-go="howto" aria-pressed="false">How to</button><button data-go="feedback" aria-pressed="false">Feedback</button></nav>
+  <button id="conn" class="pill"><i></i><span>Connect</span></button>
 </header>
-<nav id="tabs" class="seg" aria-label="Pages"><button data-go="engrave" aria-pressed="true">Engrave</button><button data-go="howto" aria-pressed="false">How to</button><button data-go="feedback" aria-pressed="false">Feedback</button></nav>
 <p id="note" role="status" hidden></p>
-<main id="engrave">
-  <section id="stage" aria-label="Work area, 100 by 100 millimeters">
-    <canvas id="field"></canvas>
-    <div id="empty"><b>What are you engraving?</b><div class="row"><button data-add="photo">Photo or logo</button><button data-add="text">Text</button></div></div>
-    <output id="size"></output>
-  </section>
-  <div id="aim" class="seg" role="group" aria-label="Outline shape" hidden><button data-v="box">Box around design</button><button data-v="dot">Center dot</button></div>
-  <nav id="tools" aria-label="Design">
-    <button data-add="photo">Photo</button><button data-add="text">Text</button><button id="centre">Center</button><button id="undo">Undo</button><button id="del">Delete</button>
-  </nav>
-  <section id="item" hidden>
-    <div id="textbox"><textarea id="txt" rows="2" aria-label="Text" placeholder="Type your text"></textarea>
-      <div class="row"><select id="font" aria-label="Lettering"><option value="sans-serif">Plain</option><option value="serif">Classic</option><option value="sans-serif-condensed, 'Arial Narrow', sans-serif">Narrow</option><option value="cursive">Script</option><option value="monospace">Typewriter</option></select>
-      <label class="chk"><input type="checkbox" id="bold"> Bold</label></div></div>
-    <div id="photobox"><div class="seg" id="style" role="group" aria-label="Picture type"><button data-v="photo">Photo</button><button data-v="drawing">Drawing</button><button data-v="solid">Logo</button></div>
-      <label class="sl"><span>Lighter</span><input type="range" id="tone" min="-100" max="100" step="5" aria-label="Light or dark"><span>Darker</span></label>
-      <label class="chk"><input type="checkbox" id="inv"> Swap black and white</label></div>
-    <label class="mm">Width <input type="number" id="wide" min="1" max="100" step="0.5" inputmode="decimal"> mm</label>
-  </section>
-  <section id="mine" hidden><h2>Saved designs</h2><div id="shelf"></div></section>
-  <section id="piece"><label class="mm">Round piece <input type="number" id="round" min="5" max="100" step="1" inputmode="decimal" placeholder="none"> mm</label><button id="keep">Save design</button></section>
-  <section id="material">
-    <h2>Material</h2>
-    <div id="mats" role="group" aria-label="Material"></div>
-    <div id="burns"></div>
-    <p class="small">Power and depth use the same numbers as the LaserPecker app.</p><div class="row"><button id="test">Test on scrap</button><label class="mm">Passes <input type="number" id="passes" min="1" max="20" step="1" inputmode="numeric"></label></div>
-    <div class="seg" id="detail" role="group" aria-label="Detail"><button data-v="normal">Normal detail</button><button data-v="fine">Fine, for small text</button></div>
-  </section>
-  <button id="more" class="link">Settings and help</button>
-</main>
 
+<main id="engrave">
+  <section id="stage" aria-label="Your piece">
+    <canvas id="field"></canvas><output id="size"></output><button id="ask" hidden>What size is your piece?</button>
+    <div id="corner"><button id="undo" aria-label="Undo"></button><button id="redo" aria-label="Redo"></button></div>
+  </section>
+  <section id="start" hidden>
+    <div class="row" id="back"><button id="undo0">Undo</button><button id="redo0">Redo</button></div>
+    <h2>What are you making?</h2>
+    <div class="cards"><button data-add="photo"><i data-i="photo"></i><b>Picture or logo</b><span>From your phone</span></button><button data-add="mark"><i data-i="mark"></i><b>Maker’s mark</b><span>A round stamp for bowls</span></button><button data-add="text"><i data-i="text"></i><b>Words</b><span>A name, date or message</span></button><button data-add="sign"><i data-i="sign"></i><b>Signature</b><span>Sign with your finger</span></button></div>
+    <div id="again" hidden><h2>Make another</h2><div class="shelf" id="shelf0"></div></div>
+  </section>
+  <section id="panel">
+    <div data-p="add"><div class="chips"><button data-add="photo"><i data-i="photo"></i>Picture</button><button data-add="text"><i data-i="text"></i>Words</button><button data-add="mark"><i data-i="mark"></i>Maker’s mark</button><button data-add="sign"><i data-i="sign"></i>Signature</button><button data-add="ring"><i data-i="ring"></i>Ring</button><button data-add="box"><i data-i="box"></i>Frame</button><button data-add="line"><i data-i="line"></i>Line</button><button data-add="heart"><i data-i="heart"></i>Heart</button><button data-add="star"><i data-i="star"></i>Star</button></div></div>
+    <div data-p="piece"><div class="seg" id="pshape" role="group" aria-label="Shape of the piece"><button data-v="round">Round</button><button data-v="rect">Rectangle</button><button data-v="none">Not sure</button></div>
+      <div class="row wrap"><label class="mm" id="roundbox"><span>Across</span><input type="number" id="round" min="5" max="100" step="1" inputmode="decimal"> mm</label><span id="rectbox" class="row"><label class="mm"><span>Wide</span><input type="number" id="pw" min="5" max="100" inputmode="decimal"></label><label class="mm"><span>High</span><input type="number" id="ph" min="5" max="100" inputmode="decimal"> mm</label></span></div>
+      <button id="backdrop" class="wide">Use a photo of it</button></div>
+    <div data-p="align"><p id="alignhint">Drag and pinch the photo until your piece fills the dashed line.</p><div class="row"><button id="backoff">Remove photo</button><button id="backok" class="main">Looks right</button></div></div>
+    <div data-p="material"><div id="mats" role="group" aria-label="Material"></div><div id="burns"></div>
+      <div class="row"><button id="test">Test on scrap</button><label class="mm"><span>Passes</span><input type="number" id="passes" min="1" max="20" step="1" inputmode="numeric"></label></div><div class="seg" id="detail" role="group" aria-label="Detail"><button data-v="normal">Normal detail</button><button data-v="fine">Fine, for small text</button></div></div>
+    <div data-p="designs"><div class="row"><button id="keep">Save this design</button><button id="fresh">Start a new one</button></div><p class="small" id="noshelf">Everything you save or engrave shows up here.</p><div class="shelf" id="shelf"></div></div>
+    <div data-p="look" id="photobox"><div id="style" role="group" aria-label="Look"></div>
+      <label class="sl"><span>Lighter</span><input type="range" id="tone" min="-100" max="100" step="5" aria-label="Light or dark"><span>Darker</span></label>
+      <div class="row wrap"><label class="chk"><input type="checkbox" id="inv"> Swap black and white</label><label class="chk"><input type="checkbox" id="soft"> Soft edges</label></div></div>
+    <div data-p="words" id="textbox"><textarea id="txt" rows="2" aria-label="Words" placeholder="Type your words"></textarea><label class="chk"><input type="checkbox" id="count"> Count up the number after each burn</label></div>
+    <div data-p="font"><div class="chips" id="font" role="group" aria-label="Lettering"></div><label class="chk"><input type="checkbox" id="bold"> Bold</label></div>
+    <div data-p="curve"><div class="seg" id="arc" role="group" aria-label="Curve"><button data-v="">Straight</button><button data-v="top">Around the top</button><button data-v="bottom">Around the bottom</button></div><label class="sl" id="lsbox"><span>Smaller</span><input type="range" id="ls" min="4" max="30" step="0.5" aria-label="Letter size"><span>Bigger</span></label></div>
+    <div data-p="line"><label class="sl"><span>Thin</span><input type="range" id="thick" min="0.2" max="4" step="0.1" aria-label="Line thickness"><span>Thick</span></label></div>
+    <div data-p="size"><div class="row"><button id="less" aria-label="Smaller">−</button><label class="mm grow"><input type="number" id="wide" min="1" max="100" step="0.5" inputmode="decimal" aria-label="Width in millimeters"> mm wide</label><button id="more1" aria-label="Bigger">+</button></div><div class="row"><button id="fitp">Fit to piece</button><button id="centre">Center</button><button id="quarter">Turn</button></div></div>
+  </section>
+  <nav id="tools" aria-label="Tools"></nav>
+</main>
 <article id="howto" hidden>
   <h2>Your first engraving</h2>
-  <p>Do this once on scrap wood. It takes a few minutes, and after that most jobs are three taps.</p>
+  <p>Do this once on scrap wood. After that, a repeat job is three taps.</p>
   <ol class="steps">
     <li><b>Get the laser ready.</b> Switch it on, set its height the way you always do, and unplug any USB cable. Close the LaserPecker app, because only one app can use the laser at a time.</li>
     <li><b>Make it safe.</b> Move paint thinner, sprays, rags and sawdust well away. Wear laser glasses or have the orange shield on. Keep the plug within reach.</li>
-    <li><b>Tap Connect laser</b> and pick the name that starts with LaserPecker. Wait for the green dot and “Laser ready”.</li>
-    <li><b>Add your picture.</b> Tap Photo or logo and choose it.</li>
-    <li><b>Set the size.</b> Drag the picture to move it, or type a width in millimeters.</li>
-    <li><b>Pick the material</b>, then set the power and depth you normally use. They use the same numbers as the LaserPecker app. For your very first burn, start with a much lower depth and work up.</li>
+    <li><b>Tap Connect</b> and pick the name that starts with LaserPecker. Wait for the green dot.</li>
+    <li><b>Say what you’re engraving on.</b> Tap <b>Piece</b> and choose round or rectangle, then type the size. The screen zooms in on it.</li>
+    <li><b>Add your picture.</b> Tap <b>Add</b>, then <b>Picture</b>. You’ll see it in several looks. Tap the one you like best.</li>
+    <li><b>Check the material.</b> Tap the line above the orange button, such as “Wood, 60% power”. Power and depth work like they do in the LaserPecker app, but the same numbers may not burn exactly the same here. Start with a low depth and work up.</li>
     <li><b>Tap Show outline.</b> The laser draws a faint box where the design will go. Move the wood, or drag the design, until it lines up.</li>
     <li><b>Hold the orange Hold to engrave button</b> until it fills. Stay with the laser until it says Done.</li>
+    <li><b>Tell it how it came out.</b> Too light, just right or too dark. It adjusts that material for next time.</li>
   </ol>
 
   <h2>Engraving the bottom of a bowl</h2>
   <ol class="steps">
-    <li>Measure across the flat, round area in millimeters. Type it in <b>Round piece</b>. A dashed circle that size appears.</li>
-    <li>Add your logo. It’s sized to fit inside the circle. You’ll get a warning if any of it pokes out.</li>
-    <li>For small lettering, choose <b>Fine, for small text</b>.</li>
-    <li>Tap <b>Show outline</b>, then <b>Center dot</b>. Slide the bowl until the dot sits on its center.</li>
-    <li>Tap <b>Box around design</b> to check that the logo is straight.</li>
-    <li>Hold to engrave. When you’re happy with it, tap <b>Save design</b>.</li>
+    <li>Measure across the flat, round area. Tap <b>Piece</b>, <b>Round</b>, and type the size in millimeters.</li>
+    <li>Add your logo, or tap <b>Add</b>, then <b>Maker’s mark</b> to put words around the edge with your logo in the middle.</li>
+    <li>Anything that turns red is off the edge of the bowl. Make it smaller or move it.</li>
+    <li>Tap <b>Show outline</b>, then <b>Center dot</b>. Slide the bowl until the dot sits on its center. Tap <b>Box around design</b> to check it’s straight.</li>
+    <li>Hold to engrave.</li>
   </ol>
-  <p><b>For the next bowl:</b> tap the saved design, line up the bowl and hold to engrave. The laser usually still has the logo, so there’s nothing to send.</p>
+  <p><b>For the next bowl:</b> everything you engrave is kept under <b>Designs</b>. Tap it, line up the bowl and hold to engrave. The laser usually still has the design, so there’s nothing to send.</p>
 
   <h2>More help</h2>
-  <details><summary>Photo, Drawing or Logo?</summary>
-    <p>The app picks one for you. Change it if the preview looks wrong.</p>
-    <ul><li><b>Logo:</b> solid black and white art and lettering.</li><li><b>Drawing:</b> pen or pencil art with shading. It keeps the lines and drops the gray.</li><li><b>Photo:</b> pictures of people, pets and places. It builds the grays from tiny dots, and it’s the slowest to engrave.</li></ul>
-    <p>The preview shows the dots that will burn. Use Lighter and Darker until it looks right. <b>Swap black and white</b> is for slate and painted metal, where the laser leaves a light mark.</p></details>
+  <details><summary>Cropping a picture</summary>
+    <p>Tap the picture, then <b>Crop</b>. Drag the orange corners, or choose <b>Circle</b> for a round picture. <b>Turn</b> and <b>Flip</b> are there too. Tap Done to keep it.</p></details>
+  <details><summary>Removing a background</summary>
+    <p>Tap the picture, then <b>Clean up</b>.</p>
+    <ul><li><b>Remove background</b> clears everything around the outside that’s about the same color. It works best on plain backgrounds, like a logo on paper.</li><li><b>Tap to remove</b> clears one area at a time.</li><li><b>Eraser</b> rubs out the rest with your finger. Pinch to zoom in.</li></ul>
+    <p>For a busy background, crop to a circle and turn on <b>Soft edges</b> under Look.</p></details>
+  <details><summary>Which look should I pick?</summary>
+    <ul><li><b>Photo:</b> people, pets and places. It builds grays from tiny dots, and it’s usually the slowest.</li><li><b>Lines:</b> the same picture in strokes, like a banknote.</li><li><b>Sketch:</b> just the edges, like a pen drawing.</li><li><b>Drawing:</b> pen or pencil art with shading.</li><li><b>Logo:</b> solid black and white art and lettering.</li></ul>
+    <p><b>Swap black and white</b> is for slate and painted metal, where the laser leaves a light mark.</p></details>
+  <details><summary>Words around the edge, borders and signatures</summary>
+    <ul><li><b>Maker’s mark</b> builds a whole round stamp from your words.</li><li>For any text, tap it, then <b>Curve</b> to bend it around the top or bottom.</li><li><b>Signature</b> lets you sign with your finger.</li><li><b>Shapes</b> has rings, frames, lines, hearts and stars.</li><li>For numbered pieces, tap the text, then <b>Words</b>, and turn on <b>Count up</b>. “No. 007” becomes “No. 008” after each burn.</li></ul></details>
+  <details><summary>See it on your own piece</summary>
+    <p>Tap <b>Piece</b>, then <b>Use a photo of it</b>. Take a picture from straight above, then drag and pinch until the wood fills the dashed line. It’s only a preview. Use the outline to line up the real thing.</p></details>
   <details><summary>Finding the right power and depth</summary>
     <p>Power is how strong the beam is. Depth is how long it stays on each spot, so more depth is darker and slower.</p>
-    <ol><li>Put scrap of the same wood under the laser.</li><li>Choose the material and tap <b>Test on scrap</b>.</li><li>Hold the button. It burns 12 small squares, each with a different setting.</li><li>Tap the square on the screen that matches the best one on the wood. The app remembers it for that material.</li></ol>
+    <ol><li>Put scrap of the same wood under the laser.</li><li>Tap <b>Material</b>, choose the wood, and tap <b>Test on scrap</b>.</li><li>Hold the button. It burns 12 small squares, each with a different setting.</li><li>Tap the square on the screen that matches the best one on the wood. The app remembers it for that material.</li></ol>
     <p>Normal and Fine detail remember separate settings, so test the one you plan to use.</p></details>
   <details><summary>Small letters fill in or look burnt</summary>
     <ul><li>Choose <b>Fine, for small text</b> and use less depth.</li><li>Make the logo bigger if there’s room. Letters under about 1.5 mm tall are hard to keep clean.</li><li>Start from a big, sharp logo file. A screenshot gives fuzzy edges.</li></ul></details>
   <details><summary>Moving, turning and resizing</summary>
-    <ul><li>Drag the design to move it.</li><li>Drag the corner circle, or pinch, to resize it.</li><li>Drag the top circle to turn it.</li><li><b>Center</b> puts it in the middle. <b>Undo</b> takes back your last change.</li></ul></details>
+    <ul><li>Drag the design to move it.</li><li>Drag the corner circle, or pinch, to resize it.</li><li>Drag the top circle to turn it. The red × removes it.</li><li>It clicks into place at the center.</li><li>The curved arrows at the top undo and redo.</li></ul></details>
   <details><summary>Stopping or pausing</summary>
     <p>Tap <b>Pause</b> to hold the job, or <b>Stop</b> to end it. If the app doesn’t answer or you see flames, pull the plug.</p>
     <p>If the phone loses its connection, <b>the laser keeps going</b>. The app tries to reconnect. If you need it to stop before then, pull the plug.</p></details>
@@ -94,13 +104,12 @@
   <details><summary>A picture won’t open</summary>
     <p>JPG, PNG, SVG, WebP and Samsung’s HEIC photos all work. For a PDF, open it, take a screenshot or save it as a picture, and add that.</p></details>
   <details><summary>Make sending faster</summary>
-    <p>Connect, open <b>Settings and help</b> on the Engrave tab, and tap <b>Find this phone’s fastest speed</b>. It sends blank files and nothing fires. You only need to do it once.</p>
+    <p>Connect, then tap <b>Make sending faster</b> above the orange button. It sends blank files and nothing fires. You only need to do it once.</p>
     <p>This speeds up sending, not engraving. The laser itself sets how long a burn takes.</p></details>
   <details><summary>Put it on your home screen</summary>
     <p>In Chrome, tap the three dots, then <b>Add to Home screen</b>. It opens like any other app, and works without internet.</p></details>
   <button class="wide" data-go="feedback">Something not right? Send feedback</button>
 </article>
-
 <form id="feedback" hidden>
   <h2>How did it go?</h2>
   <div class="seg" id="fbhow" role="group" aria-label="How did it go"><button type="button" data-v="Worked well">Well</button><button type="button" data-v="Worked, with problems">Some problems</button><button type="button" data-v="Didn’t work">Didn’t work</button></div>
@@ -116,12 +125,33 @@
   <button type="submit" class="main wide">Send feedback</button>
   <p class="small">This opens your phone’s share menu. Pick Messages or email, and send it to the person who gave you this app. Nothing is sent until you do.</p>
 </form>
+
 <footer>
-  <div id="ready"><p id="est"></p><div class="row"><button id="outline" aria-pressed="false">Show outline</button><button id="go"><span>Hold to engrave</span></button></div></div>
+  <div id="ready"><div id="info"><button id="sum"></button><p id="est"></p><button id="boost" hidden>Make sending faster</button></div><div id="aim" class="seg" role="group" aria-label="Outline shape" hidden><button data-v="box">Box around design</button><button data-v="dot">Center dot</button></div><div class="row"><button id="outline" aria-pressed="false">Show outline</button><button id="go"><span>Hold to engrave</span></button></div></div>
   <div id="busy" hidden><div id="bar"><i></i></div><p id="phase" role="status"></p><div class="row"><button id="pause">Pause</button><button id="stop">Stop</button></div></div>
 </footer>
 <input type="file" id="fbfile" accept="image/*,.heic,.heif" multiple hidden>
 <input type="file" id="file" accept="image/*,.heic,.heif" hidden>
+<input type="file" id="backfile" accept="image/*,.heic,.heif" hidden>
+
+<dialog id="editor" class="full"><div class="bar"><button value="no">Cancel</button><button id="eundo">Undo</button><button value="ok" class="main">Done</button></div>
+  <canvas id="ecv"></canvas>
+  <div class="tray"><p id="ehint" class="small"></p>
+    <div id="ecrop"><div class="seg" id="eshape" role="group" aria-label="Crop shape"><button data-v="free">Any shape</button><button data-v="square">Square</button><button data-v="circle">Circle</button></div><div class="row"><button id="eturn">Turn</button><button id="eflip">Flip</button><button id="ereset">Start over</button></div></div>
+    <div id="eclean"><button id="ebg" class="wide">Remove background</button><label class="sl"><span>Less</span><input type="range" id="etol" min="8" max="120" aria-label="How much to remove"><span>More</span></label><label class="sl"><span>Small</span><input type="range" id="esize" min="6" max="60" value="24" aria-label="Eraser size"><span>Big</span></label><div class="seg" id="etool" role="group" aria-label="Clean up with"><button data-v="tap">Tap to remove</button><button data-v="brush">Eraser</button></div></div>
+    <div class="seg" id="emode" role="group" aria-label="Editor"><button data-v="crop">Crop</button><button data-v="clean">Clean up</button></div></div></dialog>
+
+<dialog id="signer" class="full"><div class="bar"><button value="no">Cancel</button><button id="sundo">Undo</button><button id="sok" value="ok" class="main">Use it</button></div>
+  <div class="pad"><canvas id="scv"></canvas><p id="shint">Sign here with your finger</p></div><div class="tray"><label class="sl"><span>Thin</span><input type="range" id="spen" min="2" max="16" value="5" aria-label="Pen thickness"><span>Thick</span></label></div></dialog>
+
+<dialog id="maker"><h2>Maker’s mark</h2>
+  <label class="fld">Around the top<input id="mtop" maxlength="40" placeholder="Your shop name" autocomplete="off"></label><label class="fld">Around the bottom<input id="mbot" maxlength="40" placeholder="Town, or Est. 2020" autocomplete="off"></label><label class="fld">Width of the round area, in mm<input type="number" id="mwide" min="10" max="100" inputmode="decimal"></label>
+  <p class="fld">In the middle</p><div class="seg" id="mmid" role="group" aria-label="In the middle"><button data-v="photo">Your logo</button><button data-v="text">Initials</button><button data-v="none">Nothing</button></div><label class="fld" id="minitbox">Initials<input id="minit" maxlength="6" autocomplete="off"></label>
+  <label class="chk"><input type="checkbox" id="mring" checked> Ring around the outside</label>
+  <div class="row"><button value="no">Cancel</button><button value="ok" class="main">Make it</button></div></dialog>
+
+<dialog id="after"><h2>How did it come out?</h2><p>Your answer sets the depth for next time.</p>
+  <div class="stack"><button value="light">Too light</button><button value="right" class="main">Just right</button><button value="dark">Too dark or burnt</button></div><button value="skip" class="link">Skip</button></dialog>
 
 <dialog id="safe"><h2>Before the laser fires</h2>
   <ul><li>The orange shield is on, or everyone in the room is wearing laser glasses.</li><li>Paint thinner, sprays, rags and sawdust are well away from it.</li><li>You’ll stay with it until it finishes.</li><li>It isn’t vinyl or PVC. They give off toxic gas.</li></ul>
@@ -134,7 +164,7 @@
   <p class="small">The square with the cut corner is top left. If it lands bottom right, switch on “Turn everything around” in Settings.</p>
   <div class="row"><button value="close">Close</button><button id="gridgo" class="main">Hold to test</button></div></dialog>
 
-<dialog id="help"><h2>Settings and help</h2>
+<dialog id="help"><h2>Settings</h2>
   <h3>Sending speed</h3><p id="pace"></p><button id="tune">Find this phone’s fastest speed</button>
   <h3>If something looks wrong</h3>
   <label class="chk"><input type="checkbox" id="turn"> Turn everything around (comes out upside down)</label>
@@ -144,6 +174,6 @@
   <p class="small" id="fw"></p>
   <p class="small">Quickburn is unofficial and isn’t made by LaserPecker. Protocol knowledge comes from the PyroGraph, Light Runner and LP2 LightBurn Bridge projects.</p>
   <div class="row"><button value="close" class="main">Done</button></div></dialog>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=5a0ce881fd"></script>
 </body>
 </html>
