@@ -15,8 +15,9 @@
   <h1>Quickburn</h1>
   <button id="conn" class="pill"><i></i><span>Connect laser</span></button>
 </header>
+<nav id="tabs" class="seg" aria-label="Pages"><button data-go="engrave" aria-pressed="true">Engrave</button><button data-go="howto" aria-pressed="false">How to</button><button data-go="feedback" aria-pressed="false">Feedback</button></nav>
 <p id="note" role="status" hidden></p>
-<main>
+<main id="engrave">
   <section id="stage" aria-label="Work area, 100 by 100 millimeters">
     <canvas id="field"></canvas>
     <div id="empty"><b>What are you engraving?</b><div class="row"><button data-add="photo">Photo or logo</button><button data-add="text">Text</button></div></div>
@@ -46,11 +47,81 @@
   </section>
   <button id="more" class="link">Settings and help</button>
 </main>
+
+<article id="howto" hidden>
+  <h2>Your first engraving</h2>
+  <p>Do this once on scrap wood. It takes a few minutes, and after that most jobs are three taps.</p>
+  <ol class="steps">
+    <li><b>Get the laser ready.</b> Switch it on, set its height the way you always do, and unplug any USB cable. Close the LaserPecker app, because only one app can use the laser at a time.</li>
+    <li><b>Make it safe.</b> Move paint thinner, sprays, rags and sawdust well away. Wear laser glasses or have the orange shield on. Keep the plug within reach.</li>
+    <li><b>Tap Connect laser</b> and pick the name that starts with LaserPecker. Wait for the green dot and “Laser ready”.</li>
+    <li><b>Add your picture.</b> Tap Photo or logo and choose it.</li>
+    <li><b>Set the size.</b> Drag the picture to move it, or type a width in millimeters.</li>
+    <li><b>Pick the material</b>, then set the power and depth you normally use. They use the same numbers as the LaserPecker app. For your very first burn, start with a much lower depth and work up.</li>
+    <li><b>Tap Show outline.</b> The laser draws a faint box where the design will go. Move the wood, or drag the design, until it lines up.</li>
+    <li><b>Hold the orange Hold to engrave button</b> until it fills. Stay with the laser until it says Done.</li>
+  </ol>
+
+  <h2>Engraving the bottom of a bowl</h2>
+  <ol class="steps">
+    <li>Measure across the flat, round area in millimeters. Type it in <b>Round piece</b>. A dashed circle that size appears.</li>
+    <li>Add your logo. It’s sized to fit inside the circle. You’ll get a warning if any of it pokes out.</li>
+    <li>For small lettering, choose <b>Fine, for small text</b>.</li>
+    <li>Tap <b>Show outline</b>, then <b>Center dot</b>. Slide the bowl until the dot sits on its center.</li>
+    <li>Tap <b>Box around design</b> to check that the logo is straight.</li>
+    <li>Hold to engrave. When you’re happy with it, tap <b>Save design</b>.</li>
+  </ol>
+  <p><b>For the next bowl:</b> tap the saved design, line up the bowl and hold to engrave. The laser usually still has the logo, so there’s nothing to send.</p>
+
+  <h2>More help</h2>
+  <details><summary>Photo, Drawing or Logo?</summary>
+    <p>The app picks one for you. Change it if the preview looks wrong.</p>
+    <ul><li><b>Logo:</b> solid black and white art and lettering.</li><li><b>Drawing:</b> pen or pencil art with shading. It keeps the lines and drops the gray.</li><li><b>Photo:</b> pictures of people, pets and places. It builds the grays from tiny dots, and it’s the slowest to engrave.</li></ul>
+    <p>The preview shows the dots that will burn. Use Lighter and Darker until it looks right. <b>Swap black and white</b> is for slate and painted metal, where the laser leaves a light mark.</p></details>
+  <details><summary>Finding the right power and depth</summary>
+    <p>Power is how strong the beam is. Depth is how long it stays on each spot, so more depth is darker and slower.</p>
+    <ol><li>Put scrap of the same wood under the laser.</li><li>Choose the material and tap <b>Test on scrap</b>.</li><li>Hold the button. It burns 12 small squares, each with a different setting.</li><li>Tap the square on the screen that matches the best one on the wood. The app remembers it for that material.</li></ol>
+    <p>Normal and Fine detail remember separate settings, so test the one you plan to use.</p></details>
+  <details><summary>Small letters fill in or look burnt</summary>
+    <ul><li>Choose <b>Fine, for small text</b> and use less depth.</li><li>Make the logo bigger if there’s room. Letters under about 1.5 mm tall are hard to keep clean.</li><li>Start from a big, sharp logo file. A screenshot gives fuzzy edges.</li></ul></details>
+  <details><summary>Moving, turning and resizing</summary>
+    <ul><li>Drag the design to move it.</li><li>Drag the corner circle, or pinch, to resize it.</li><li>Drag the top circle to turn it.</li><li><b>Center</b> puts it in the middle. <b>Undo</b> takes back your last change.</li></ul></details>
+  <details><summary>Stopping or pausing</summary>
+    <p>Tap <b>Pause</b> to hold the job, or <b>Stop</b> to end it. If the app doesn’t answer or you see flames, pull the plug.</p>
+    <p>If the phone loses its connection, <b>the laser keeps going</b>. The app tries to reconnect. If you need it to stop before then, pull the plug.</p></details>
+  <details><summary>It won’t connect</summary>
+    <ul><li>Use Chrome on an Android phone. iPhones can’t do it.</li><li>Close the LaserPecker app completely, and unplug any USB cable from the laser.</li><li>Turn on Bluetooth. If Chrome asks to find nearby devices, allow it.</li><li>Stand within a few steps of the laser.</li><li>Switch the laser off, wait ten seconds, and switch it on again.</li></ul></details>
+  <details><summary>A picture won’t open</summary>
+    <p>JPG, PNG, SVG, WebP and Samsung’s HEIC photos all work. For a PDF, open it, take a screenshot or save it as a picture, and add that.</p></details>
+  <details><summary>Make sending faster</summary>
+    <p>Connect, open <b>Settings and help</b> on the Engrave tab, and tap <b>Find this phone’s fastest speed</b>. It sends blank files and nothing fires. You only need to do it once.</p>
+    <p>This speeds up sending, not engraving. The laser itself sets how long a burn takes.</p></details>
+  <details><summary>Put it on your home screen</summary>
+    <p>In Chrome, tap the three dots, then <b>Add to Home screen</b>. It opens like any other app, and works without internet.</p></details>
+  <button class="wide" data-go="feedback">Something not right? Send feedback</button>
+</article>
+
+<form id="feedback" hidden>
+  <h2>How did it go?</h2>
+  <div class="seg" id="fbhow" role="group" aria-label="How did it go"><button type="button" data-v="Worked well">Well</button><button type="button" data-v="Worked, with problems">Some problems</button><button type="button" data-v="Didn’t work">Didn’t work</button></div>
+  <label for="fbwhen">What were you doing?</label>
+  <select id="fbwhen"><option value="">Choose one</option><option>Connecting</option><option>Adding a picture</option><option>Setting size or position</option><option>Using the outline</option><option>Sending to the laser</option><option>Engraving</option><option>Looking at the finished piece</option><option>Something else</option></select>
+  <label for="fbtext">What happened, and what did you expect?</label>
+  <textarea id="fbtext" rows="5"></textarea>
+  <label for="fbwish">One thing that would make this better <span>(optional)</span></label>
+  <textarea id="fbwish" rows="2"></textarea>
+  <button type="button" id="fbadd" class="wide">Add photos or screenshots</button><p id="fbfiles" class="small" hidden></p>
+  <label class="chk"><input type="checkbox" id="fbinfo" checked> Include technical details</label>
+  <details><summary>See what’s included</summary><pre id="fbshow"></pre></details>
+  <button type="submit" class="main wide">Send feedback</button>
+  <p class="small">This opens your phone’s share menu. Pick Messages or email, and send it to the person who gave you this app. Nothing is sent until you do.</p>
+</form>
 <footer>
   <div id="ready"><p id="est"></p><div class="row"><button id="outline" aria-pressed="false">Show outline</button><button id="go"><span>Hold to engrave</span></button></div></div>
   <div id="busy" hidden><div id="bar"><i></i></div><p id="phase" role="status"></p><div class="row"><button id="pause">Pause</button><button id="stop">Stop</button></div></div>
 </footer>
-<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="fbfile" accept="image/*,.heic,.heif" multiple hidden>
+<input type="file" id="file" accept="image/*,.heic,.heif" hidden>
 
 <dialog id="safe"><h2>Before the laser fires</h2>
   <ul><li>The orange shield is on, or everyone in the room is wearing laser glasses.</li><li>Paint thinner, sprays, rags and sawdust are well away from it.</li><li>You’ll stay with it until it finishes.</li><li>It isn’t vinyl or PVC. They give off toxic gas.</li></ul>

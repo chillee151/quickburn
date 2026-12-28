@@ -24,6 +24,8 @@ Safari has no web Bluetooth.
 `npm test` runs the engine tests. `PHOTO=a.jpg BOWL=logo.png node test/app.e2e.mjs` runs the app in Chromium (needs Playwright).
 
 ## Thanks
+HEIC photos are opened with [libheif-js](https://github.com/catdad-experiments/libheif-js), unmodified, under the LGPL-3.0 (`docs/heic/LICENSE`).
+
 What's known about the LP2's protocol comes from [PyroGraph](https://github.com/nerdocs/pyrograph),
 [Light Runner](https://github.com/Mr5elfDe5truct/Light-Runner) and the
 [LP2 LightBurn Bridge](https://github.com/george-novtekov/LaserPecker-LP2-LightBurn-Bridge). The code here was written for this project.

@@ -6,7 +6,7 @@ const F = L.FIELD_MM;
 // ---- materials. Settings are per kind of artwork, because the laser burns photos and solid shapes differently.
 // These are cautious starting guesses, not measured on an LP2. The scrap test replaces them.
 const MATS = {
-  wood: { name: 'Wood', bg: '#d9ae74', ink: '#3b1d0a', photo: [100, 25], solid: [100, 2] },
+  wood: { name: 'Wood', bg: '#d9ae74', ink: '#3b1d0a', photo: [100, 25], solid: [60, 20], grid: { power: [80, 60, 40], depth: [70, 40, 20, 10] } }, // an LP2 owner's usual setting for logos on wooden bowls is 60 and 70; this starts lower
   card: { name: 'Cardboard', bg: '#c99a63', ink: '#40210d', photo: [100, 10], solid: [50, 1] },
   leather: { name: 'Leather', bg: '#a8683c', ink: '#2a1207', photo: [100, 15], solid: [70, 1] },
   cork: { name: 'Cork', bg: '#c79663', ink: '#3a1c0b', photo: [100, 15], solid: [100, 1] },
@@ -15,6 +15,7 @@ const MATS = {
   other: { name: 'Something else', bg: '#e9e2d4', ink: '#2b211a', photo: [100, 15], solid: [50, 1] },
 };
 const GRID = { photo: { power: [100, 70, 40], depth: [60, 30, 15, 5] }, solid: { power: [100, 60, 30], depth: [10, 5, 2, 1] } };
+const gridFor = () => (kind === 'solid' && MATS[doc.mat].grid) || GRID[kind];
 const LABEL = { photo: 'Photos', solid: 'Logos and text' };
 
 // ---- saved state
@@ -24,6 +25,7 @@ const prefs = { pace: L.SAFE_PACE, rate: 0, turn: false, align: true, plain: fal
 const tuned = load('qb-mats', {});
 const BLANK = { items: [], mat: 'wood', detail: 'normal', passes: 1, round: 0 };
 let doc = { ...BLANK };
+const VERSION = '1.1', problems = load('qb-problems', []); // the last few error messages, kept on the phone for the feedback form
 const took = load('qb-took', {}); // measured engraving times, by artwork and settings
 let sel = null, history = [], images = new Map();
 // Fine detail puts twice as many rows in the same space, so it needs its own, gentler setting.
@@ -39,7 +41,7 @@ function mark() { const s = JSON.stringify(doc); if (history.at(-1) !== s) { his
 let saveT; const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => store('readwrite', s => s.put({ doc: structuredClone(doc) }, 'current')).catch(() => note('This phone has no room to keep the design if Chrome closes.')), 250); };
 
 let noteT;
-function note(msg, bad = false) { clearTimeout(noteT); $('note').hidden = !msg; $('note').textContent = msg ?? ''; $('note').classList.toggle('bad', bad); if (msg) scrollTo({ top: 0 }); if (msg && !bad) noteT = setTimeout(() => note(), 7000); }
+function note(msg, bad = false) { if (msg && bad) { problems.push(`${new Date().toLocaleString()}: ${msg}`); problems.splice(0, problems.length - 12); save('qb-problems', problems); } clearTimeout(noteT); $('note').hidden = !msg; $('note').textContent = msg ?? ''; $('note').classList.toggle('bad', bad); if (msg) scrollTo({ top: 0 }); if (msg && !bad) noteT = setTimeout(() => note(), 7000); }
 
 // ---- artwork to dots
 const work = document.createElement('canvas'), wx = work.getContext('2d', { willReadFrequently: true });
@@ -249,10 +251,18 @@ function dust(d, w, h) {
   }
   return n;
 }
+/** Samsung phones can save photos as HEIC, which Chrome can't open. The reader is only downloaded when one turns up. */
+async function openHeic(f) {
+  const b = new Uint8Array(await f.arrayBuffer()), tag = String.fromCharCode(...b.subarray(4, 12)); if (!/^ftyp(hei|hev|mif1|msf1)/.test(tag)) throw 0;
+  note('Opening a Samsung HEIC photo. The first one takes a few seconds.');
+  const lib = await (await import('./heic/libheif-bundle.js')).default(), im = new lib.HeifDecoder().decode(b)[0]; if (!im) throw 0;
+  const c = document.createElement('canvas'), w = c.width = im.get_width(), h = c.height = im.get_height(), x = c.getContext('2d'), out = x.createImageData(w, h);
+  await new Promise((ok, no) => im.display(out, r => (r ? ok() : no(0)))); x.putImageData(out, 0, 0); im.free?.(); note(); c.naturalWidth = w; c.naturalHeight = h; return c;
+}
 $('file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; const url = URL.createObjectURL(f);
   try {
-    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; }).catch(() => openHeic(f));
     // 2000 dots is the most the laser can use, so a bigger photo only wastes memory.
     const iw = im.naturalWidth || 1000, ih = im.naturalHeight || 1000, svg = f.type === 'image/svg+xml', k = svg ? 1600 / Math.max(iw, ih) : Math.min(1, 1600 / Math.max(iw, ih)), c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(iw * k)); c.height = Math.max(1, Math.round(ih * k)); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
@@ -269,7 +279,7 @@ $('file').onchange = async e => {
     // Start at a size that fits the piece: the corners of the picture touch a round piece at 85% of its width.
     const room = doc.round ? doc.round * .85 : 60 * Math.hypot(cw, ch) / Math.max(cw, ch), w = room * cw / Math.hypot(cw, ch);
     put({ type: 'photo', src, x: 50, y: 50, w, h: w * ch / cw, r: 0, lo: cut(.01), hi: cut(.99), tone: 0, inv: false, style: clear || svg || ends / n > .9 ? ((n - ends) / n > .3 ? 'drawing' : 'solid') : 'photo' });
-  } catch { note('That picture couldn’t be opened. Try a JPG, PNG or SVG.', true); } finally { URL.revokeObjectURL(url); }
+  } catch { note(/pdf$/i.test(f.name) ? 'This is a PDF, not a picture. Save it as a PNG or JPG, then add that.' : 'That picture couldn’t be opened. Try a JPG, PNG or SVG.', true); } finally { URL.revokeObjectURL(url); }
 };
 const edit = (id, ev, fn, opt) => $(id).addEventListener(ev, e => { const it = item(); if (it) { fn(it, e.target); refresh(opt); } });
 $('txt').addEventListener('focus', mark); for (const i of ['tone', 'wide']) $(i).addEventListener('focus', mark);
@@ -311,8 +321,13 @@ async function link() {
   laser = l; $('fw').textContent = `Laser firmware ${String(v).split('').join('.')}`; connUI('on', 'Laser ready'); buttons(); estimate();
   if ((await l.status()).active) watch(l);
 }
+// Fast repeat taps count as one, so tapping Connect twice can't connect and then disconnect. Stop is never held back.
+const taps = {};
+document.addEventListener('click', e => { const id = e.target.closest('button')?.id; if (!['conn', 'outline', 'pause'].includes(id)) return; const t = performance.now(), quick = t - (taps[id] ?? -1e9) < 600; taps[id] = t; if (quick) { e.stopPropagation(); e.preventDefault(); } }, true);
+let asking = false;
 async function connect() {
   if (!navigator.bluetooth) return note('This browser can’t use Bluetooth. Open this page in Chrome on an Android phone or a computer.', true);
+  if (asking) return; asking = true;
   try {
     device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'LaserPecker' }, { namePrefix: 'LP2' }], optionalServices: [L.BLE.service] });
     device.addEventListener('gattserverdisconnected', dropped); wanted = true; connUI('wait', 'Connecting'); await link(); note();
@@ -320,7 +335,7 @@ async function connect() {
     laser = null; wanted = false; connUI('', 'Connect laser'); buttons();
     if (e.name === 'NotFoundError') return; // the person closed the list
     device?.gatt?.disconnect(); note(e instanceof L.LaserError && e.kind !== 'silent' ? e.message : 'Couldn’t connect. Close the LaserPecker app, switch the laser off and on, and try again.', true);
-  }
+  } finally { asking = false; }
 }
 async function dropped() {
   const was = laser; laser = null; was?.close(); lightOff(); buttons(); if (!wanted) return connUI('', 'Connect laser');
@@ -386,12 +401,12 @@ hold($('go'), async () => { if (!await safe()) return; if (!fits()) return; runJ
 // ---- scrap test
 let kind = 'photo', choice = null;
 function grid() {
-  const g = GRID[kind], s = setting(kind), M = MATS[doc.mat], el = $('grid'); press('kind', kind); el.replaceChildren();
+  const g = gridFor(), s = setting(kind), M = MATS[doc.mat], el = $('grid'); press('kind', kind); el.replaceChildren();
   const cell = t => { const d = document.createElement('span'); d.textContent = t; el.append(d); }; cell(''); g.depth.forEach(d => cell(`Depth ${d}`));
   const top = g.power[0] * g.depth[0];
   for (const p of g.power) { cell(`${p}%`); for (const d of g.depth) { const b = document.createElement('button'); b.style.background = `color-mix(in oklab, ${M.ink} ${Math.round(20 + 80 * Math.sqrt(p * d / top))}%, ${M.bg})`; b.setAttribute('aria-label', `Power ${p}%, depth ${d}`); if (s.power === p && s.depth === d && s.from === 'test') b.className = 'pick'; b.onclick = () => { remember(kind, p, d, 'test'); grid(); materials(); estimate(); choice = [p, d]; }; el.append(b); } }
 }
-const testJobs = () => { const g = GRID[kind], f = doc.detail === 'fine' ? 2 : 1, n = 60 * f, out = []; g.power.forEach((power, r) => g.depth.forEach((depth, c) => { const dots = new Uint8Array(n * n).fill(1); if (!r && !c) for (let y = 0; y < 17 * f; y++) for (let x = 0; x < 17 * f - y; x++) dots[y * n + x] = 0; out.push(toJob({ w: n, h: n, x: (350 + c * 80) * f, y: (390 + r * 80) * f, dots }, kind, doc.detail, { power, depth }, 1)); })); return out; };
+const testJobs = () => { const g = gridFor(), f = doc.detail === 'fine' ? 2 : 1, n = 60 * f, out = []; g.power.forEach((power, r) => g.depth.forEach((depth, c) => { const dots = new Uint8Array(n * n).fill(1); if (!r && !c) for (let y = 0; y < 17 * f; y++) for (let x = 0; x < 17 * f - y; x++) dots[y * n + x] = 0; out.push(toJob({ w: n, h: n, x: (350 + c * 80) * f, y: (390 + r * 80) * f, dots }, kind, doc.detail, { power, depth }, 1)); })); return out; };
 $('test').onclick = () => { kind = masks.solid && !masks.photo ? 'solid' : 'photo'; grid(); $('tester').showModal(); };
 $('kind').onclick = e => { if (e.target.dataset.v) { kind = e.target.dataset.v; grid(); } };
 hold($('gridgo'), async () => { $('tester').close(); if (!await safe()) return; if (await runJobs(testJobs, 'Test done. Tap the square that looks best.')) { grid(); $('tester').showModal(); } });
@@ -406,7 +421,36 @@ $('tune').onclick = async () => {
   catch (e) { $('pace').textContent = e.message; } finally { busy = false; b.disabled = !laser; awake(false); estimate(); }
 };
 
+// ---- tabs and feedback
+function tab(name) {
+  if (showing && name !== 'engrave') { lightOff(); laser?.outlineOff().catch(report); } // its off switch is on the Engrave tab
+  document.body.dataset.tab = name; for (const n of ['engrave', 'howto', 'feedback']) $(n).hidden = n !== name;
+  for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.go === name);
+  if (name === 'feedback') details(); if (name === 'engrave') paint(); scrollTo(0, 0);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) tab(b.dataset.go); });
+const fb = load('qb-feedback', { how: '', when: '', text: '', wish: '' }); let shots = [];
+function info() {
+  const s = k => { const v = setting(k); return `power ${v.power}%, depth ${v.depth}`; }, it = doc.items.map(i => `${i.type === 'text' ? 'text' : i.style} ${i.w.toFixed(0)} × ${i.h.toFixed(0)} mm`).join(', ');
+  return [`Quickburn ${VERSION}`, `Laser firmware: ${$('fw').textContent.replace('Laser firmware ', '') || 'not connected'}`, `Phone: ${navigator.userAgentData?.platform ?? ''} ${navigator.userAgent.match(/Chrome\/\d+/)?.[0] ?? navigator.userAgent}`, `Design: ${it || 'none'}`, `Material: ${MATS[doc.mat].name}, ${doc.detail} detail, ${doc.passes} pass(es)`, `Logos: ${s('solid')}. Photos: ${s('photo')}`, `Sending speed: ${(L.SAFE_PACE / prefs.pace).toFixed(1)}×`, `Recent errors: ${problems.length ? '\n' + problems.map(p => '- ' + p).join('\n') : 'none'}`].join('\n');
+}
+function details() { $('fbshow').textContent = info(); press('fbhow', fb.how); $('fbwhen').value = fb.when; $('fbtext').value = fb.text; $('fbwish').value = fb.wish; }
+$('fbhow').onclick = e => { if (e.target.dataset.v) { fb.how = e.target.dataset.v; press('fbhow', fb.how); save('qb-feedback', fb); } };
+for (const [id, k] of [['fbwhen', 'when'], ['fbtext', 'text'], ['fbwish', 'wish']]) $(id).oninput = e => { fb[k] = e.target.value; save('qb-feedback', fb); };
+$('fbadd').onclick = () => $('fbfile').click();
+$('fbfile').onchange = e => { shots = [...e.target.files].slice(0, 6); $('fbfiles').hidden = !shots.length; $('fbfiles').textContent = shots.length === 1 ? '1 picture added.' : `${shots.length} pictures added.`; };
+$('feedback').onsubmit = async e => {
+  e.preventDefault(); if (!fb.how && !fb.text.trim()) return note('Pick how it went, or write a few words first.', false);
+  const text = ['Quickburn feedback', fb.how && `How it went: ${fb.how}`, fb.when && `Doing: ${fb.when}`, fb.text.trim() && `What happened: ${fb.text.trim()}`, fb.wish.trim() && `Would make it better: ${fb.wish.trim()}`, $('fbinfo').checked && `\n${info()}`].filter(Boolean).join('\n');
+  const copied = await Promise.resolve(navigator.clipboard?.writeText(text)).then(() => !!navigator.clipboard, () => false), clear = () => { Object.assign(fb, { how: '', when: '', text: '', wish: '' }); save('qb-feedback', fb); shots = []; $('fbfile').value = ''; $('fbfiles').hidden = true; details(); };
+  const data = shots.length && navigator.canShare?.({ files: shots }) ? { text, files: shots } : { text };
+  if (!navigator.share) return note(copied ? 'Copied. Paste it into a text or email.' : 'This browser can’t share. Take a screenshot of this page instead.');
+  try { await navigator.share(data); clear(); note(copied ? 'Thanks! If your words didn’t show up in the message, paste them in. They’re copied.' : 'Thanks for the feedback!'); }
+  catch (err) { if (err.name !== 'AbortError') note(copied ? 'Sharing didn’t work, but your feedback is copied. Paste it into a text or email.' : 'Sharing didn’t work. Take a screenshot of this page instead.'); }
+};
+
 // ---- start
+document.body.dataset.tab = 'engrave';
 const rf = refresh; refresh = o => { rf(o); buttons(); };
 (async () => { try { const s = await store('readonly', s => s.get('current')); if (s?.doc) doc = { ...BLANK, ...s.doc }; } catch { /* start blank */ } await ready(); refresh(); shelf(); buttons(); new ResizeObserver(() => paint()).observe(cv); if (!navigator.bluetooth) note('To run the laser, open this page in Chrome on an Android phone or a computer. You can still design here.', true); })();
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
