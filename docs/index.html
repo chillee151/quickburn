@@ -8,7 +8,7 @@
 <meta name="description" content="A fast engraving app for the LaserPecker 2. Works in Chrome on Android over Bluetooth.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=5a0ce881fd">
+<link rel="stylesheet" href="style.css?v=9c1e9125e2">
 </head>
 <body data-tab="engrave">
 <h1 class="sr">Quickburn</h1>
@@ -50,6 +50,10 @@
   <nav id="tools" aria-label="Tools"></nav>
 </main>
 <article id="howto" hidden>
+  <details id="new"><summary>What’s new in version 2</summary>
+    <p>If you opened an earlier version, the screen looks different now. Your design and settings are still here.</p>
+    <ul><li><b>Everything is on one screen.</b> Your piece stays in view, and the buttons change to suit what you tap.</li><li><b>Crop, erase and remove backgrounds.</b> Tap a picture to find them.</li><li><b>Five looks for every picture,</b> shown on the wood before you burn.</li><li><b>Maker’s mark:</b> a round stamp with your words around the edge and your logo in the middle.</li><li><b>More to add:</b> new lettering, curved words, signatures, rings, frames and shapes.</li><li><b>A photo of your own piece</b> as the background.</li><li><b>Red means off the edge.</b> The app won’t burn past the piece size you type in.</li><li><b>It learns.</b> Say if a burn was too light or too dark, and it adjusts the depth for next time.</li></ul></details>
+
   <h2>Your first engraving</h2>
   <p>Do this once on scrap wood. After that, a repeat job is three taps.</p>
   <ol class="steps">
@@ -85,9 +89,11 @@
     <ul><li><b>Photo:</b> people, pets and places. It builds grays from tiny dots, and it’s usually the slowest.</li><li><b>Lines:</b> the same picture in strokes, like a banknote.</li><li><b>Sketch:</b> just the edges, like a pen drawing.</li><li><b>Drawing:</b> pen or pencil art with shading.</li><li><b>Logo:</b> solid black and white art and lettering.</li></ul>
     <p><b>Swap black and white</b> is for slate and painted metal, where the laser leaves a light mark.</p></details>
   <details><summary>Words around the edge, borders and signatures</summary>
-    <ul><li><b>Maker’s mark</b> builds a whole round stamp from your words.</li><li>For any text, tap it, then <b>Curve</b> to bend it around the top or bottom.</li><li><b>Signature</b> lets you sign with your finger.</li><li><b>Shapes</b> has rings, frames, lines, hearts and stars.</li><li>For numbered pieces, tap the text, then <b>Words</b>, and turn on <b>Count up</b>. “No. 007” becomes “No. 008” after each burn.</li></ul></details>
+    <ul><li><b>Maker’s mark</b> builds a whole round stamp from your words.</li><li>For any text, tap it, then <b>Curve</b> to bend it around the top or bottom.</li><li><b>Signature</b> lets you sign with your finger.</li><li>Rings, frames, lines, hearts and stars are under <b>Add</b>. Slide the row sideways to see them all.</li><li>For numbered pieces, tap the text, then <b>Words</b>, and turn on <b>Count up</b>. “No. 007” becomes “No. 008” after each burn.</li></ul></details>
   <details><summary>See it on your own piece</summary>
     <p>Tap <b>Piece</b>, then <b>Use a photo of it</b>. Take a picture from straight above, then drag and pinch until the wood fills the dashed line. It’s only a preview. Use the outline to line up the real thing.</p></details>
+  <details><summary>Can I use my LaserPecker app settings?</summary>
+    <p>Not for the first burn. The same numbers may come out lighter or darker here. For a logo on wood, start at <b>60% power and depth 20</b>, even if you normally use a depth of 70. Then work up on scrap, or use <b>Test on scrap</b> to compare 12 settings at once.</p></details>
   <details><summary>Finding the right power and depth</summary>
     <p>Power is how strong the beam is. Depth is how long it stays on each spot, so more depth is darker and slower.</p>
     <ol><li>Put scrap of the same wood under the laser.</li><li>Tap <b>Material</b>, choose the wood, and tap <b>Test on scrap</b>.</li><li>Hold the button. It burns 12 small squares, each with a different setting.</li><li>Tap the square on the screen that matches the best one on the wood. The app remembers it for that material.</li></ol>
@@ -107,7 +113,10 @@
     <p>Connect, then tap <b>Make sending faster</b> above the orange button. It sends blank files and nothing fires. You only need to do it once.</p>
     <p>This speeds up sending, not engraving. The laser itself sets how long a burn takes.</p></details>
   <details><summary>Put it on your home screen</summary>
-    <p>In Chrome, tap the three dots, then <b>Add to Home screen</b>. It opens like any other app, and works without internet.</p></details>
+    <p>In Chrome, tap the three dots, then <b>Add to Home screen</b>. It opens like any other app, and works without internet.</p>
+    <p>After that, you should also be able to send it a picture from your Gallery. Tap <b>Share</b>, then <b>Quickburn</b>.</p></details>
+  <details><summary>How do I get updates?</summary>
+    <p>They arrive on their own when you open the app with internet. If something looks out of date, close the app and open it again.</p></details>
   <button class="wide" data-go="feedback">Something not right? Send feedback</button>
 </article>
 <form id="feedback" hidden>
@@ -174,6 +183,6 @@
   <p class="small" id="fw"></p>
   <p class="small">Quickburn is unofficial and isn’t made by LaserPecker. Protocol knowledge comes from the PyroGraph, Light Runner and LP2 LightBurn Bridge projects.</p>
   <div class="row"><button value="close" class="main">Done</button></div></dialog>
-<script type="module" src="app.js?v=5a0ce881fd"></script>
+<script type="module" src="app.js?v=9c1e9125e2"></script>
 </body>
 </html>
